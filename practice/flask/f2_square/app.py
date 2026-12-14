@@ -34,6 +34,9 @@ def home():
 
 # TODO 4 (extra): add /cube/<int:n> that shows n × n × n.
 #   Then try /square/hello in the browser. What happens, and why?
+# Go into the exercise folder (from the main repo folder), then start the server
+
+python flask\f2_square\app.py
 
 
 if __name__ == "__main__":

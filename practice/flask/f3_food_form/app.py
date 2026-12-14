@@ -13,3 +13,33 @@ Task: a page with a form asking for your favourite food.
 6. Push your practice (see the end of 03-PRACTICE.md).
 """
 # Put the code from the guide here (start with: from flask import ...).
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    food = None
+    if request.method == "POST":
+        food = request.form.get("food", "").strip()
+    return render_template("food.html", food=food)
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=8000)<!DOCTYPE html>
+<html>
+<head><title>Favourite food</title></head>
+<body>
+  <h1>🍛 Favourite food</h1>
+
+  <form method="post">
+    <input name="food" placeholder="Your favourite food" required>
+    <button type="submit">Tell me</button>
+  </form>
+
+  {% if food %}
+    <p>Nice, <strong>{{ food }}</strong> is tasty!</p>
+  {% endif %}
+</body>
+</html>
