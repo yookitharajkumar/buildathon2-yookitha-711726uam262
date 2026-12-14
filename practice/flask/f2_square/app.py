@@ -35,9 +35,8 @@ def home():
 # TODO 4 (extra): add /cube/<int:n> that shows n × n × n.
 #   Then try /square/hello in the browser. What happens, and why?
 # Go into the exercise folder (from the main repo folder), then start the server
-
-python flask\f2_square\app.py
-
-
-if __name__ == "__main__":
+@app.route("/age/<int:years>")
+def show_age(years):
+    return f"<h1>In 5 years: {years + 5}</h1><a href='/'>Home</a>"
+    if __name__ == "__main__":
     app.run(debug=True, port=8000)
