@@ -1,53 +1,79 @@
-"""
-My Buildathon 2 project (Flask)
-TODO: change this line to your project name
 
-Run (terminal inside the project-flask folder):
+"""
+Buildathon 2 Project - Task Manager
+
+Run:
     python app.py
-Then open http://127.0.0.1:8000   (Ctrl+C to stop)
 
-This boilerplate already works: a home page with a form that adds items to a list,
-plus an About page. Replace the example parts with YOUR idea.
-
-Folders:
-    templates/   your HTML pages (base.html = the shared layout)
-    static/      your CSS (and images)
+Open:
+    http://127.0.0.1:8000
 """
+
 from flask import Flask, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 
 # ---------- Data ----------
-# A simple list instead of a database. It's emptied when the server restarts, which is fine for today.
-# TODO: rename it and store what your app needs (dicts are handy: {"name": ..., "rating": ...})
-items = []
+tasks = []
 
 
-# ---------- Pages ----------
+# ---------- Home Page ----------
 @app.route("/")
 def home():
-    # TODO: pass whatever your page needs to show
-    return render_template("index.html", items=items)
+    return render_template("index.html", items=tasks)
 
 
+# ---------- Add Task ----------
 @app.route("/add", methods=["POST"])
 def add():
-    # The form's <input name="item"> arrives here
-    item = request.form.get("item", "").strip()
-    if item:
-        items.append(item)
-    return redirect(url_for("home"))   # go back to the home page
+    task = request.form.get("item", "").strip()
+
+    if task:
+        tasks.append({
+            "name": task,
+            "completed": False
+        })
+
+    return redirect(url_for("home"))
 
 
+# ---------- Complete Task ----------
+@app.route("/complete/<int:task_id>")
+def complete(task_id):
+    if 0 <= task_id < len(tasks):
+        tasks[task_id]["completed"] = not tasks[task_id]["completed"]
+
+    return redirect(url_for("home"))
+
+
+# ---------- Delete Task ----------
+@app.route("/delete/<int:task_id>")
+def delete(task_id):
+    if 0 <= task_id < len(tasks):
+        tasks.pop(task_id)
+
+    return redirect(url_for("home"))
+
+
+# ---------- About Page ----------
 @app.route("/about")
 def about():
     return render_template("about.html")
 
 
-# TODO: add your own routes here, for example:
-# @app.route("/stats")
-# def stats():
-#     return render_template("stats.html", ...)
+# ---------- Statistics Page ----------
+@app.route("/stats")
+def stats():
+    total = len(tasks)
+    completed = sum(1 for task in tasks if task["completed"])
+    pending = total - completed
+
+    return render_template(
+        "stats.html",
+        total=total,
+        completed=completed,
+        pending=pending
+    )
 
 
 if __name__ == "__main__":
