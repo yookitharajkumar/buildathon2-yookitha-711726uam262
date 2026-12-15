@@ -1,1 +1,135 @@
-flask
+
+from flask import Flask, request, redirect, url_for, render_template_string
+
+app = Flask(__name__)
+
+tasks = []
+
+HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Task Manager</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f8;
+            text-align: center;
+            margin: 0;
+        }
+        nav {
+            background: #243b55;
+            color: white;
+            padding: 20px;
+        }
+        a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            margin: 50px auto;
+            width: 60%;
+            border-radius: 12px;
+        }
+        input {
+            padding: 12px;
+            width: 60%;
+        }
+        button {
+            padding: 12px;
+            background: #243b55;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        li {
+            background: #eee;
+            padding: 12px;
+            margin: 10px;
+            list-style: none;
+        }
+        .delete {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>Student Task Manager</h2>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+</nav>
+
+<div class="container">
+    {% if page == 'home' %}
+        <h1>Welcome to Student Task Manager</h1>
+        <p>Manage your daily tasks easily!</p>
+
+        <form action="/add" method="POST">
+            <input type="text" name="item"
+            placeholder="Enter your task" required>
+            <button type="submit">Add Task</button>
+        </form>
+
+        <h2>My Tasks</h2>
+
+        <ul>
+        {% for task in tasks %}
+            <li>
+                {{ task }}
+                <a class="delete"
+                href="/delete/{{ loop.index0 }}">Delete</a>
+            </li>
+        {% else %}
+            <p>No tasks added yet!</p>
+        {% endfor %}
+        </ul>
+
+    {% else %}
+        <h1>About Our Project</h1>
+        <p>Student Task Manager helps students
+        organize their daily activities.</p>
+        <p>Developed using Python Flask, HTML and CSS.</p>
+    {% endif %}
+</div>
+
+<footer>
+    <p>© 2026 Student Task Manager</p>
+</footer>
+
+</body>
+</html>
+"""
+
+@app.route("/")
+def home():
+    return render_template_string(
+        HTML, page="home", tasks=tasks
+    )
+
+@app.route("/add", methods=["POST"])
+def add():
+    task = request.form.get("item")
+    if task and task.strip():
+        tasks.append(task.strip())
+    return redirect(url_for("home"))
+
+@app.route("/delete/<int:index>")
+def delete(index):
+    if 0 <= index < len(tasks):
+        tasks.pop(index)
+    return redirect(url_for("home"))
+
+@app.route("/about")
+def about():
+    return render_template_string(
+        HTML, page="about", tasks=tasks
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True, port=8000)
+
